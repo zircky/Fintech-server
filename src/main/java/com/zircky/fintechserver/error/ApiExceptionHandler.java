@@ -8,6 +8,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.orm.jpa.JpaSystemException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.transaction.TransactionSystemException;
@@ -42,8 +43,9 @@ public class ApiExceptionHandler {
     return problem(HttpStatus.CONFLICT, "The operation conflicts with existing data");
   }
 
-  @ExceptionHandler(DataAccessResourceFailureException.class)
-  ProblemDetail handleDatabaseUnavailable(DataAccessResourceFailureException exception) {
+  @ExceptionHandler({DataAccessResourceFailureException.class, JpaSystemException.class})
+  ProblemDetail handleDatabaseUnavailable(Exception exception) {
+    log.error("Database access failed", exception);
     return databaseUnavailable();
   }
 

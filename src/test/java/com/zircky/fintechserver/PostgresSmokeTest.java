@@ -2,7 +2,8 @@ package com.zircky.fintechserver;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.zircky.fintechserver.repository.FinanceRepository;
+import com.zircky.fintechserver.repository.CategoryRepository;
+import com.zircky.fintechserver.repository.SettingsRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -19,11 +20,14 @@ class PostgresSmokeTest {
   static final PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:17-alpine");
 
   @Autowired
-  FinanceRepository repository;
+  SettingsRepository settingsRepository;
+
+  @Autowired
+  CategoryRepository categoryRepository;
 
   @Test
   void flywayCreatesSettingsAndDefaultCategories() {
-    assertThat(repository.settings().currency()).isEqualTo("RUB");
-    assertThat(repository.categories(true, null)).hasSize(13);
+    assertThat(settingsRepository.get().currency()).isEqualTo("RUB");
+    assertThat(categoryRepository.findAllByOrderByTypeAscNameAsc()).hasSize(13);
   }
 }
